@@ -1,0 +1,16 @@
+mkdir LocalAgentMCP
+cd LocalAgentMCP
+code .
+
+python -m venv .venv
+python -m pip install --upgrade pip
+python -m pip install --upgrade "mcp[cli]" ollama
+
+
+ollama pull qwen3:4b
+pip freeze > requirements.txt
+
+python -m pip show mcp
+
+usign groq 
+pip install groq python-dotenv

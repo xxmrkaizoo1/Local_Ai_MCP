@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simple Calculator</title>
+<style>
+  :root {
+    --bg-main: #f0f4f8;
+    --bg-calc: #1e1e2f;
+    --bg-display: #2c2c3d;
+    --bg-operator: #ff9f43;
+    --bg-equal: #4a90e2;
+    --bg-clear: #e74c3c;
+    --color-light: #ffffff;
+    --color-dark: #000000;
+    --radius: 12px;
+    --gap: 10px;
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .calculator {
+    background: var(--bg-calc);
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 360px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .display {
+    background: var(--bg-display);
+    color: var(--color-light);
+    font-size: 2.2rem;
+    padding: 0.75rem 1rem;
+    text-align: right;
+    border-radius: var(--radius);
+    min-height: 3rem;
+    word-break: break-all;
+    overflow-x: auto;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+  }
+
+  button {
+    background: #555;
+    color: var(--color-light);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1.2rem;
+    padding: 1rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button:hover { background: #666; }
+
+  .operator { background: var(--bg-operator); }
+  .operator:hover { background: #ffb266; }
+
+  .equal { background: var(--bg-equal); grid-column: span 2; }
+  .equal:hover { background: #6ab0ff; }
+
+  .clear { background: var(--bg-clear); }
+  .clear:hover { background: #ff7f7f; }
+
+  @media (max-width: 420px) {
+    .display { font-size: 1.6rem; }
+    button { padding: 0.8rem; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Simple calculator">
+    <div class="display" id="display" aria-live="polite">0</div>
+    <div class="buttons">
+      <button class="clear" id="clear" aria-label="Clear">C</button>
+      <button class="operator" data-op="/" aria-label="Divide">÷</button>
+      <button class="operator" data-op="*" aria-label="Multiply">×</button>
+      <button class="operator" data-op="-" aria-label="Subtract">-</button>
+      <button data-num="7">7</button>
+      <button data-num="8">8</button>
+      <button data-num="9">9</button>
+      <button class="operator" data-op="+" aria-label="Add">+</button>
+      <button data-num="4">4</button>
+      <button data-num="5">5</button>
+      <button data-num="6">6</button>
+      <button class="equal" id="equal" aria-label="Equals">=</button>
+      <button data-num="1">1</button>
+      <button data-num="2">2</button>
+      <button data-num="3">3</button>
+      <button data-num="0" style="grid-column: span 2;">0</button>
+      <button data-num=".">.</button>
+    </div>
+  </div>
+
+<script>
+  const display = document.getElementById('display');
+  let current = '0';
+  let operator = null;
+  let operand = null;
+
+  function updateDisplay(val) {
+    display.textContent = val;
+  }
+
+  document.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const num = btn.getAttribute('data-num');
+      const op = btn.getAttribute('data-op');
+      if (num !== null) {
+        if (current === '0' && num !== '.') current = '';
+        current += num;
+        updateDisplay(current);
+      } else if (op) {
+        if (operator !== null) {
+          operand = eval(`${operand} ${operator} ${current}`);
+          updateDisplay(operand);
+        } else {
+          operand = parseFloat(current);
+        }
+        operator = op;
+        current = '';
+      } else if (btn.id === 'clear') {
+        current = '0'; operator = null; operand = null;
+        updateDisplay('0');
+      } else if (btn.id === 'equal') {
+        if (operator && operand !== null) {
+          const result = eval(`${operand} ${operator} ${current}`);
+          updateDisplay(result);
+          current = result.toString();
+          operator = null; operand = null;
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
